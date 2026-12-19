@@ -37,6 +37,7 @@ def arguments(argv):
             sub.add_argument("--delay", type=int, default=0, help="seconds or frames")
             sub.add_argument("--timeout", type=float, default=120, help="wall seconds before terminating launched process")
             sub.add_argument("--cancel-file", type=Path, help="create to terminate launched process")
+            sub.add_argument("--progress-interval", type=float, default=5.0, help="print capture progress every N seconds (default: 5)")
         if name in ("analyze", "summary", "findings", "compare", "timeline"):
             sub.add_argument("path", type=Path)
             sub.add_argument("--thread", action="append", default=[])
@@ -58,10 +59,10 @@ def arguments(argv):
                 if name == "analyze":
                     sub.add_argument("--section", choices=engine.SECTIONS)
     options = parser.parse_args(argv)
-    for name in ("timeout", "budget_ms", "top", "duration"):
-        value = getattr(options, name, None)
-        if value is not None and (value <= 0 or not math.isfinite(value)):
-            parser.error(f"{name} must be finite and positive")
+    for name in ("timeout", "budget_ms", "top", "duration", "progress_interval"):
+    value = getattr(options, name, None)
+    if value is not None and (value <= 0 or not math.isfinite(value)):
+        parser.error(f"{name} must be finite and positive")
     if getattr(options, "delay", 0) < 0:
         parser.error("delay must be nonnegative")
     return options
