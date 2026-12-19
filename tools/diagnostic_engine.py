@@ -446,10 +446,15 @@ def launch_capture(options):
         start = time.monotonic()
         try:
             while child.poll() is None:
-                if time.monotonic() - start >= options.timeout:
+                now = time.monotonic()
+                if now - start >= options.timeout:
                     raise DiagnosticError(6, "capture timed out, launched process stopped")
                 if options.cancel_file and options.cancel_file.exists():
                     raise DiagnosticError(6, "cancelled, launched process stopped")
+                if now - last_progress >= options.progress_interval:
+                    elapsed = now - start
+                    print(f"capture: {elapsed:.0f}s elapsed, pid {child.pid} still running", file=sys.stderr)
+                    last_progress = now
                 if (folder / "aps5-summary.jsonl").is_file():
                     state = capture.inspect_capture(folder, kind, window, None, metadata_only=True)
                     if state["state"] in ("ready", "invalid"):
